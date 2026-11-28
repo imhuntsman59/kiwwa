@@ -259,19 +259,31 @@ async function send_message() {
     const text = input.value.trim();
     const server = servers.find(s => s.id === document.getElementById('serverSelect')?.value);
     const model = document.getElementById('modelSelect')?.value;
-    if (!text || !server || !model || model === 'nothing') return;
+    if ((!text && !attachedFiles.length) || !server || !model || model === 'nothing') return;
     if (!activeChatId) new_chat();
     const chat = chats.find(c => c.id === activeChatId);
     if (!chat.messages.length) chat.title = text.slice(0, 28);
-    chat.messages.push({ role: 'user', content: text }, { role: 'assistant', content: '...' });
+     if (!chat.messages.length) chat.title = (text || attachedFiles[0].name).slice(0, 28);
+    const display = [attachedFiles.map(f => `[${f.name}]`).join(' '), text].filter(Boolean).join('\n');
+    const textFiles = attachedFiles.filter(f => !f.isImg).map(f => `file "${f.name}":\n\`\`\`\n${f.content}\n\`\`\``).join('\n\n');
+    const prompt = [textFiles, text].filter(Boolean).join('\n\n');
+    const images = attachedFiles.filter(f => f.isImg).map(f => ({ type: 'image_url', image_url: { url: f.content } }));
+    const apiContent = images.length ? [{ type: 'text', text: prompt || 'image' }, ...images] : prompt;
+    chat.messages.push({ role: 'user', content: display, apiContent }, { role: 'assistant', content: '...' });
     input.value = '';
+    attachedFiles = [];
+    render_attachments();
     sync_chats();
     render_messages();
     try {
         const res = await fetch(`${server.url}/chat/completions`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', ...(server.key && { Authorization: `Bearer ${server.key}` }) },
-            body: JSON.stringify({ ...JSON.parse(server.params || '{}'), model, messages: chat.messages.slice(0, -1) })
+            body: JSON.stringify({
+                ...JSON.parse(server.params || '{}'),
+                model,
+                messages: chat.messages.slice(0, -1).map(m => ({ role: m.role, content: m.apiContent || m.content }))
+            })
         });
         const data = await res.json();
         chat.messages.at(-1).content = data.choices?.[0]?.message?.content || 'emty answer';
@@ -281,6 +293,43 @@ async function send_message() {
     sync_chats();
     render_messages();
 }
+
+function handle_files(event) {
+    const files = Array.from(event.target.files);
+    files.forEach(file => {
+        const reader = new FileReader();
+        const isImage = file.type.startsWith('image/');
+        reader.onload = () => {
+            attachedFiles.push({
+                name: file.name,
+                type: isImage ? 'image' : 'text',
+                content: reader.result
+            });
+            render_attachments();
+        };
+        isImage ? reader.readAsDataURL(file) : reader.readAsText(file);
+    });
+    event.target.value = ''; 
+}
+
+function render_attachments() {
+    const bar = document.getElementById('attachmentsBar');
+    if (!bar) return;
+
+    bar.innerHTML = attachedFiles.map((f, i) => `
+        <div class="fileChip" title="${f.name}">
+            ${f.isImg ? `<img src="${f.content}" alt="">` : '🗎'}
+            <span>${f.name}</span>
+            <button type="button" onclick="attachedFiles.splice(${i},1);render_attachments()">✕</button>
+        </div>
+    `).join('');
+}
+
+function remove_attachment(index) {
+    attachedFiles.splice(index, 1);
+    render_attachments();
+}
+
 
 
 // INIT
@@ -294,6 +343,9 @@ const savedTheme = localStorage.getItem('theme');
 let servers = JSON.parse(localStorage.getItem(STORAGE_SERVERS)) || [];
 let chats = JSON.parse(localStorage.getItem(STORAGE_CHATS)) || [];
 let activeChatId = localStorage.getItem(STORAGE_ACTIVE_CHAT) || null;
+let attachedFiles = []; 
+
+const attach_file = () => document.getElementById('fileInput').click();
 
 if (savedTheme === 'dark') {
     document.documentElement.setAttribute('data-theme', 'dark');

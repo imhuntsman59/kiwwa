@@ -553,6 +553,67 @@ body {
     text-decoration: underline;
 }
 
+/* FILES ADDITION */
+.chatWindow {
+    grid-template-rows: 1fr auto auto;
+}
+.attachmentsBar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 8px;
+    margin: 0 16px 8px;
+    border-radius: 4px;
+    background-color: color-mix(in srgb, var(--UIbackground) 80%, transparent);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid var(--UIborder);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    animation: slideUp 0.18s ease;
+}
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+.attachmentsBar:empty {
+    display: none; 
+}
+.fileChip span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis; 
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+}
+.fileChip img {
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+.fileChip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background-color: var(--UIbackground);
+    border: 1px solid var(--UIborder);
+    font-size: 14px;
+    color: var(--textUI);
+}
+.fileChip button {
+    background: none;
+    border: none;
+    color: var(--textUI);
+    cursor: pointer;
+    padding: 0 2px;
+    font-size: 14px;
+}
+.fileChip button:hover {
+    color: var(--UIhover);
+}
+
 
 /* @MEDIA  */
 @media (max-width: 768px) {

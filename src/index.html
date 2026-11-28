@@ -33,8 +33,10 @@
             </header>
             <div class="chatWindow">
                 <div class="messagesList" id="messages"></div>
+                <div class="attachmentsBar" id="attachmentsBar"></div>
                 <div class="inputArea">
-                    <button disabled square class="attachButton" onclick="attach_file()" title="attachments (not implemented yet)">+</button>
+                    <input type="file" id="fileInput" hidden multiple onchange="handle_files(event)">
+                    <button square class="attachButton" onclick="attach_file()" title="attachments">+</button>
                     <textarea id="chatInput" rows="1" placeholder="enter text..."></textarea>
                     <button square class="sendButton" onclick="send_message()" title="send prompt">➤</button>
                 </div>
@@ -44,7 +46,7 @@
     <div class="sidebarBackdrop" id="sidebarBackdrop" onclick="toggle_sidebar()"></div>
     <dialog id="serversDialog" class="modalDialog">
     <div class="modalHeader">
-        <h3>Servers</h3>
+        <h3>servers</h3>
         <button square onclick="close_dialogs()">✕</button>
     </div>
     <div class="modalBody">
@@ -75,7 +77,7 @@
                 <span>parameters (JSON)</span>
                 <textarea id="srvParams" rows="3" autocomplete="off"></textarea>
             </label>
-            <button type="submit" class="primaryBtn">+ Add Server</button>
+            <button type="submit" class="primaryBtn">+ add server</button>
         </form>
     </div>
 </dialog>
