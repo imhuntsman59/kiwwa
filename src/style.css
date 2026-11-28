@@ -528,6 +528,24 @@ body {
     font-family: monospace;
     font-size: 14px;
 }
+
+.copyCodeBtn {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    padding: 3px 8px;
+    font-size: 14px;
+    border-radius: 4px;
+    border: 1px solid var(--UIborder);
+    background-color: var(--UIhover);
+    color: var(--textUI);
+    cursor: pointer;
+    transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+.copyCodeBtn:hover {
+    background-color: var(--UIactive);
+}
+
 /* ABOUT */
 .aboutSimple p {
     margin: 0;
@@ -613,7 +631,6 @@ body {
 .fileChip button:hover {
     color: var(--UIhover);
 }
-
 
 /* @MEDIA  */
 @media (max-width: 768px) {

@@ -111,7 +111,7 @@ async function load_models() {
     }
     const server = servers.find(s => s.id === serverId);
     if (!server) {
-        modelSelect.innerHTML = '<option value="nothing">no servers found</option>';
+        modelSelect.innerHTML = '<option value="nothing">no models found</option>';
         return;
     }
     localStorage.setItem(STORAGE_ACTIVE_SERVER, serverId);
@@ -251,6 +251,18 @@ function render_messages() {
             throwOnError: false
         });
     }
+    box.querySelectorAll('pre').forEach(pre => {
+        pre.style.position = 'relative';
+        const btn = document.createElement('button');
+        btn.className = 'copyCodeBtn';
+        btn.textContent = '🗐';
+        btn.onclick = () => {
+            navigator.clipboard.writeText(pre.querySelector('code')?.innerText || pre.innerText);
+            btn.textContent = '✓';
+            setTimeout(() => btn.textContent = '🗐', 1500);
+        };
+        pre.appendChild(btn);
+    });
     box.scrollTop = box.scrollHeight;
 }
 
