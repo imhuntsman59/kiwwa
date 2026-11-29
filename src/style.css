@@ -632,6 +632,26 @@ body {
     color: var(--UIhover);
 }
 
+/* SCROLLBARS */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--UIborder) transparent;
+}
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background-color: var(--UIborder);
+    border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background-color: var(--textMuted);
+}
+
 /* @MEDIA  */
 @media (max-width: 768px) {
     .leftPanel:not(.collapsed) {
