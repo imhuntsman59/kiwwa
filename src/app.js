@@ -94,6 +94,7 @@ function save_server(event) {
     sync_servers();
     const select = document.getElementById('serverSelect');
     if (select) select.value = newServer.id;
+    load_models();
     event.target.reset();
 }
 function delete_server(id) {
