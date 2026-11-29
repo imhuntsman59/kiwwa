@@ -26,10 +26,10 @@ function toggle_theme() {
     }
 }
 
-function toggle_servers() {
-    const dialog = document.getElementById('serversDialog');
-    if (dialog) dialog.showModal();
-}
+// function toggle_servers() {
+//     const dialog = document.getElementById('serversDialog');
+//     if (dialog) dialog.showModal();
+// }
 function toggle_info() {
     const dialog = document.getElementById('infoDialog');
     if (dialog) dialog.showModal();
@@ -157,6 +157,7 @@ function sync_chats() {
     localStorage.setItem(STORAGE_ACTIVE_CHAT, activeChatId || '');
     render_chat_list();
 }
+
 function new_chat() {
     const newChat = {
         id: 'chat_' + Date.now(),
@@ -342,8 +343,45 @@ function remove_attachment(index) {
     attachedFiles.splice(index, 1);
     render_attachments();
 }
-
-
+function toggle_menu() {
+    document.getElementById('menuDialog').showModal();
+}
+function open_subdialog(dialogId) {
+    close_dialogs();
+    document.getElementById(dialogId).showModal();
+}
+function back_to_settings() {
+    close_dialogs();
+    toggle_menu();
+}
+function export_backup() {
+    const data = JSON.stringify({ chats, servers, date: new Date().toISOString() }, null, 2);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+    a.download = `ai-chat-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+}
+function import_backup(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+        try {
+            const data = JSON.parse(reader.result);
+            if (Array.isArray(data.servers)) servers = data.servers;
+            if (Array.isArray(data.chats)) chats = data.chats;
+            activeChatId = chats[0]?.id || null;
+            sync_servers();
+            sync_chats();
+            render_messages();
+            close_dialogs();
+        } catch {
+            alert('Invalid JSON backup file');
+        }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+}
 
 // INIT
 const STORAGE_SERVERS = 'ai_chat_servers';

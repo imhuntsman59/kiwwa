@@ -15,7 +15,7 @@
             <button square class="collapseButton" onclick="toggle_sidebar()" title="toggle sidebar">◧</button>
             <div class="chatList" id="chatList">
             </div>
-            <button onclick="toggle_servers()" title="manage servers">🌐︎ <span>servers</span></button>
+            <button onclick="toggle_menu()" title="settings">⚙ <span>settings</span></button>
             <button square onclick="toggle_info()" title="about kiwwa">🛈</button>
         </aside>
         <main class="workArea">
@@ -44,10 +44,11 @@
         </main>
     </div>
     <div class="sidebarBackdrop" id="sidebarBackdrop" onclick="toggle_sidebar()"></div>
-    <dialog id="serversDialog" class="modalDialog">
+
+<dialog id="serversDialog" class="modalDialog">
     <div class="modalHeader">
         <h3>servers</h3>
-        <button square onclick="close_dialogs()">✕</button>
+        <button square onclick="back_to_settings()">∧</button>
     </div>
     <div class="modalBody">
         <div class="serversList" id="serversList">
@@ -96,7 +97,46 @@
         </div>
     </div>
 </dialog>
+<dialog id="backupDialog" class="modalDialog">
+    <div class="modalHeader">
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <button square onclick="open_subdialog('menuDialog')" title="back">←</button>
+            <h3>backup</h3>
+        </div>
+        <button square onclick="back_to_settings()">∧</button>
+    </div>
+
+    <div class="modalBody">
+        <div class="backupSection">
+            <label style="font-weight: 500;">local file</label>
+            <div class="backupRow">
+                <button type="button" class="primaryBtn" style="flex: 1;" onclick="export_backup()">↓ export json</button>
+                <input type="file" id="importInput" accept=".json" hidden onchange="import_backup(event)">
+                <button type="button" class="secondaryBtn" style="flex: 1;" onclick="document.getElementById('importInput').click()">↑ import json</button>
+            </div>
+        </div>
+    </div>
+</dialog>
+<dialog id="menuDialog" class="modalDialog">
+    <div class="modalHeader">
+        <h3>settings</h3>
+        <button square onclick="close_dialogs()">✕</button>
+    </div>
+    <div class="modalBody">
+        <div class="modalBody settingsMenu">
+            <button type="button" class="menuBtn" onclick="open_subdialog('serversDialog')">
+            <span class="menuIcon">🌐︎</span>
+            <span>servers</span>
+        </button>
+        <button type="button" class="menuBtn" onclick="open_subdialog('backupDialog')">
+            <span class="menuIcon">⤓</span>
+            <span>backup</span>
+        </button>
+        </div>
+    </div>
+</dialog>
 </body>
+
 <script src="app.js"></script>
 <script src="libs/katex/katex.min.js"></script>
 <script src="libs/katex/contrib/auto-render.min.js"></script>
