@@ -115,6 +115,11 @@
                 <button type="button" class="secondaryBtn" style="flex: 1;" onclick="document.getElementById('importInput').click()">↑ import json</button>
             </div>
         </div>
+        <hr class="modalDivider">
+        <div class="backupSection">
+            <label style="font-weight: 500;">danger zone</label>
+            <button type="button" class="dangerBtn" onclick="reset_all()">🗑 reset all data</button>
+        </div>
     </div>
 </dialog>
 <dialog id="menuDialog" class="modalDialog">
@@ -132,6 +137,19 @@
             <span class="menuIcon">⤓</span>
             <span>backup</span>
         </button>
+        </div>
+    </div>
+</dialog>
+<dialog id="confirmDialog" class="modalDialog" style="width: min(360px, calc(100vw - 24px));">
+    <div class="modalHeader">
+        <h3>confirm</h3>
+        <button square onclick="resolve_confirm(false)">✕</button>
+    </div>
+    <div class="modalBody">
+        <p id="confirmText" style="margin: 0; font-size: 14px; line-height: 1.5;"></p>
+        <div class="backupRow" style="margin-top: 4px;">
+            <button type="button" class="secondaryBtn" style="flex: 1;" onclick="resolve_confirm(false)">cancel</button>
+            <button type="button" class="dangerBtn" style="flex: 1;" onclick="resolve_confirm(true)">delete</button>
         </div>
     </div>
 </dialog>

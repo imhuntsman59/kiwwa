@@ -383,6 +383,27 @@ function import_backup(event) {
     event.target.value = '';
 }
 
+function ask_confirm(message) {
+    document.getElementById('confirmText').textContent = message;
+    document.getElementById('confirmDialog').showModal();
+    return new Promise(resolve => {
+        confirmResolver = resolve;
+    });
+}
+function resolve_confirm(result) {
+    document.getElementById('confirmDialog').close();
+    if (confirmResolver) {
+        confirmResolver(result);
+        confirmResolver = null;
+    }
+}
+
+async function reset_all() {
+    if (!await ask_confirm('Delete all chats, servers, and settings? This cannot be undone.')) return;
+    localStorage.clear();
+    location.reload();
+}
+
 // INIT
 const STORAGE_SERVERS = 'ai_chat_servers';
 const STORAGE_ACTIVE_SERVER = 'ai_chat_active_server';
@@ -395,6 +416,7 @@ let servers = JSON.parse(localStorage.getItem(STORAGE_SERVERS)) || [];
 let chats = JSON.parse(localStorage.getItem(STORAGE_CHATS)) || [];
 let activeChatId = localStorage.getItem(STORAGE_ACTIVE_CHAT) || null;
 let attachedFiles = []; 
+let confirmResolver = null;
 
 const attach_file = () => document.getElementById('fileInput').click();
 
@@ -433,6 +455,9 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('chatInput').onkeydown = e => {
         if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send_message(); }
     };
+    document.getElementById('confirmDialog')?.addEventListener('close', () => {
+    if (confirmResolver) resolve_confirm(false);
+    });
     render_servers_list();
     render_server_select();
     checkMobileSidebar();
