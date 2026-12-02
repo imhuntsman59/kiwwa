@@ -269,7 +269,12 @@ function render_messages() {
 }
 
 async function send_message() {
+    if (abortCtrl) {
+        abortCtrl.abort();
+        return;
+    }
     const input = document.getElementById('chatInput');
+    const sendBtn = document.getElementById('sendBtn');
     const text = input.value.trim();
     const server = servers.find(s => s.id === document.getElementById('serverSelect')?.value);
     const model = document.getElementById('modelSelect')?.value;
@@ -277,7 +282,7 @@ async function send_message() {
     if (!activeChatId) new_chat();
     const chat = chats.find(c => c.id === activeChatId);
     if (!chat.messages.length) chat.title = text.slice(0, 28);
-     if (!chat.messages.length) chat.title = (text || attachedFiles[0].name).slice(0, 28);
+    if (!chat.messages.length) chat.title = (text || attachedFiles[0].name).slice(0, 28);
     const display = [attachedFiles.map(f => `[${f.name}]`).join(' '), text].filter(Boolean).join('\n');
     const textFiles = attachedFiles.filter(f => !f.isImg).map(f => `file "${f.name}":\n\`\`\`\n${f.content}\n\`\`\``).join('\n\n');
     const prompt = [textFiles, text].filter(Boolean).join('\n\n');
@@ -285,6 +290,9 @@ async function send_message() {
     const apiContent = images.length ? [{ type: 'text', text: prompt || 'image' }, ...images] : prompt;
     chat.messages.push({ role: 'user', content: display, apiContent }, { role: 'assistant', content: '...' });
     input.value = '';
+    input.style.height = 'auto';
+    abortCtrl = new AbortController();
+    if (sendBtn) { sendBtn.textContent = '■'; sendBtn.classList.add('generating'); }
     attachedFiles = [];
     render_attachments();
     sync_chats();
@@ -296,13 +304,41 @@ async function send_message() {
             body: JSON.stringify({
                 ...JSON.parse(server.params || '{}'),
                 model,
+                signal: abortCtrl.signal,
+                stream: true,
                 messages: chat.messages.slice(0, -1).map(m => ({ role: m.role, content: m.apiContent || m.content }))
             })
         });
-        const data = await res.json();
-        chat.messages.at(-1).content = data.choices?.[0]?.message?.content || 'emty answer';
-    } catch (e) {
-        chat.messages.at(-1).content = `error: ${e.message}`;
+        // const data = await res.json();
+        // chat.messages.at(-1).content = data.choices?.[0]?.message?.content || 'empty answer';
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        chat.messages.at(-1).content = '';
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done || abortCtrl?.signal.aborted) break;
+            for (const line of decoder.decode(value, { stream: true }).split('\n')) {
+                if (line.startsWith('data: ') && line !== 'data: [DONE]') {
+                    try {
+                        const chunk = JSON.parse(line.slice(6)).choices?.[0]?.delta?.content || '';
+                        if (chunk) {
+                            if (chat.messages.at(-1).content === '...') chat.messages.at(-1).content = '';
+                            chat.messages.at(-1).content += chunk;
+                            render_messages();
+                        }
+                    } catch {}
+                }
+        }
+        }
+    }  catch (e) {
+        if (e.name === 'AbortError') {
+            if (chat.messages.at(-1).content === "") chat.messages.at(-1).content = 'Stopped.';
+        } else {
+            chat.messages.at(-1).content = `error: ${e.message}`;
+        }
+    } finally {
+        abortCtrl = null;
+        if (sendBtn) { sendBtn.textContent = '➤'; sendBtn.classList.remove('generating'); }
     }
     sync_chats();
     render_messages();
@@ -417,6 +453,7 @@ let chats = JSON.parse(localStorage.getItem(STORAGE_CHATS)) || [];
 let activeChatId = localStorage.getItem(STORAGE_ACTIVE_CHAT) || null;
 let attachedFiles = []; 
 let confirmResolver = null;
+let abortCtrl = null;
 
 const attach_file = () => document.getElementById('fileInput').click();
 
@@ -458,6 +495,11 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('confirmDialog')?.addEventListener('close', () => {
     if (confirmResolver) resolve_confirm(false);
     });
+    const chatInput = document.getElementById('chatInput');
+    chatInput.oninput = () => {
+    chatInput.style.height = 'auto';
+    chatInput.style.height = chatInput.scrollHeight + 'px';
+    };
     render_servers_list();
     render_server_select();
     checkMobileSidebar();
