@@ -239,7 +239,7 @@ function render_messages() {
         box.innerHTML = `
             <div class="emptyState">
                 <strong>welcome!</strong>
-                <span>Send a prompt or attach a file to begin</span>
+                <span>send a prompt or attach a file to begin</span>
             </div>
         `;
         return;
