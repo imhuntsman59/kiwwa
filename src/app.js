@@ -235,6 +235,15 @@ function render_messages() {
     const box = document.getElementById('messages');
     if (!box) return;
     const chat = chats.find(c => c.id === activeChatId);
+    if (!chat || chat.messages.length === 0) {
+        box.innerHTML = `
+            <div class="emptyState">
+                <strong>welcome!</strong>
+                <span>Send a prompt or attach a file to begin</span>
+            </div>
+        `;
+        return;
+    }
     box.innerHTML = '';
     if (!chat) return;
     box.innerHTML = chat.messages.map(m => {
@@ -297,7 +306,10 @@ async function send_message() {
     render_attachments();
     sync_chats();
     render_messages();
-    try {
+ try {
+        const sysPrompt = localStorage.getItem('systemPrompt')?.trim();
+        const apiMessages = chat.messages.slice(0, -1).map(m => ({ role: m.role, content: m.apiContent || m.content }));
+        if (sysPrompt) apiMessages.unshift({ role: 'system', content: sysPrompt });
         const res = await fetch(`${server.url}/chat/completions`, {
             method: 'POST',
             signal: abortCtrl.signal,
@@ -306,7 +318,7 @@ async function send_message() {
                 ...JSON.parse(server.params || '{}'),
                 model,
                 stream: true,
-                messages: chat.messages.slice(0, -1).map(m => ({ role: m.role, content: m.apiContent || m.content }))
+                messages: apiMessages
             })
         });
         // const data = await res.json();
@@ -385,6 +397,10 @@ function toggle_menu() {
 }
 function open_subdialog(dialogId) {
     close_dialogs();
+    if (dialogId === 'instructionsDialog') {
+        const sp = document.getElementById('systemPrompt');
+        if (sp) sp.value = localStorage.getItem('systemPrompt') || '';
+    }
     document.getElementById(dialogId).showModal();
 }
 function back_to_settings() {
@@ -392,7 +408,8 @@ function back_to_settings() {
     toggle_menu();
 }
 function export_backup() {
-    const data = JSON.stringify({ chats, servers, date: new Date().toISOString() }, null, 2);
+    const data = JSON.stringify({chats, servers, systemPrompt: localStorage.getItem('systemPrompt') || '',
+         date: new Date().toISOString()}, null, 2);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
     a.download = `ai-chat-backup-${new Date().toISOString().slice(0, 10)}.json`;
@@ -407,6 +424,7 @@ function import_backup(event) {
             const data = JSON.parse(reader.result);
             if (Array.isArray(data.servers)) servers = data.servers;
             if (Array.isArray(data.chats)) chats = data.chats;
+            if (typeof data.systemPrompt === 'string') localStorage.setItem('systemPrompt', data.systemPrompt);
             activeChatId = chats[0]?.id || null;
             sync_servers();
             sync_chats();
@@ -449,6 +467,7 @@ const STORAGE_CHATS = 'ai_chat_list';
 const STORAGE_ACTIVE_CHAT = 'ai_active_chat_id';
 const savedTheme = localStorage.getItem('theme');
 
+
 let servers = JSON.parse(localStorage.getItem(STORAGE_SERVERS)) || [];
 let chats = JSON.parse(localStorage.getItem(STORAGE_CHATS)) || [];
 let activeChatId = localStorage.getItem(STORAGE_ACTIVE_CHAT) || null;
@@ -471,6 +490,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const serverSelect = document.getElementById('serverSelect');
     const modelSelect = document.getElementById('modelSelect');
     const savedServerId = localStorage.getItem(STORAGE_ACTIVE_SERVER);
+    const sysInput = document.getElementById('systemPrompt');
+    if (sysInput) {
+        sysInput.value = localStorage.getItem('systemPrompt') || '';
+        sysInput.oninput = () => localStorage.setItem('systemPrompt', sysInput.value);
+    }
     if (savedServerId && servers.some(s => s.id === savedServerId)) {
         serverSelect.value = savedServerId;
     }

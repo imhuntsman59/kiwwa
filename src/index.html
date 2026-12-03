@@ -48,7 +48,7 @@
 <dialog id="serversDialog" class="modalDialog">
     <div class="modalHeader">
         <h3>servers</h3>
-        <button square onclick="back_to_settings()">∧</button>
+        <button square onclick="back_to_settings()">←</button>
     </div>
     <div class="modalBody">
         <div class="serversList" id="serversList">
@@ -133,6 +133,10 @@
             <span class="menuIcon">🌐︎</span>
             <span>servers</span>
         </button>
+        <button type="button" class="menuBtn" onclick="open_subdialog('instructionsDialog')">
+            <span class="menuIcon">⌘</span>
+            <span>instructions</span>
+        </button>
         <button type="button" class="menuBtn" onclick="open_subdialog('backupDialog')">
             <span class="menuIcon">⤓</span>
             <span>backup</span>
@@ -150,6 +154,20 @@
         <div class="backupRow" style="margin-top: 4px;">
             <button type="button" class="secondaryBtn" style="flex: 1;" onclick="resolve_confirm(false)">cancel</button>
             <button type="button" class="dangerBtn" style="flex: 1;" onclick="resolve_confirm(true)">delete</button>
+        </div>
+    </div>
+</dialog>
+<dialog id="instructionsDialog" class="modalDialog">
+    <div class="modalHeader">
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <button square onclick="back_to_settings()">←</button>
+            <h3>instructions</h3>
+        </div>
+    </div>
+    <div class="modalBody">
+        <div class="promptSection">
+            <label for="systemPrompt" style="font-weight: 500;">system prompt</label>
+            <textarea id="systemPrompt" rows="5" placeholder="e.g. Answer concisely and use code examples..."></textarea>
         </div>
     </div>
 </dialog>
