@@ -281,7 +281,7 @@ async function send_message() {
     if ((!text && !attachedFiles.length) || !server || !model || model === 'nothing') return;
     if (!activeChatId) new_chat();
     const chat = chats.find(c => c.id === activeChatId);
-    if (!chat.messages.length) chat.title = text.slice(0, 28);
+    // if (!chat.messages.length) chat.title = text.slice(0, 28);
     if (!chat.messages.length) chat.title = (text || attachedFiles[0].name).slice(0, 28);
     const display = [attachedFiles.map(f => `[${f.name}]`).join(' '), text].filter(Boolean).join('\n');
     const textFiles = attachedFiles.filter(f => !f.isImg).map(f => `file "${f.name}":\n\`\`\`\n${f.content}\n\`\`\``).join('\n\n');
@@ -300,11 +300,11 @@ async function send_message() {
     try {
         const res = await fetch(`${server.url}/chat/completions`, {
             method: 'POST',
+            signal: abortCtrl.signal,
             headers: { 'Content-Type': 'application/json', ...(server.key && { Authorization: `Bearer ${server.key}` }) },
             body: JSON.stringify({
                 ...JSON.parse(server.params || '{}'),
                 model,
-                signal: abortCtrl.signal,
                 stream: true,
                 messages: chat.messages.slice(0, -1).map(m => ({ role: m.role, content: m.apiContent || m.content }))
             })
@@ -313,7 +313,7 @@ async function send_message() {
         // chat.messages.at(-1).content = data.choices?.[0]?.message?.content || 'empty answer';
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
-        chat.messages.at(-1).content = '';
+        // chat.messages.at(-1).content = '';
         while (true) {
             const { done, value } = await reader.read();
             if (done || abortCtrl?.signal.aborted) break;
@@ -330,18 +330,19 @@ async function send_message() {
                 }
         }
         }
-    }  catch (e) {
+    } catch (e) {
         if (e.name === 'AbortError') {
-            if (chat.messages.at(-1).content === "") chat.messages.at(-1).content = 'Stopped.';
+            // if (chat.messages.at(-1).content === "") chat.messages.at(-1).content = 'Stopped.';
         } else {
             chat.messages.at(-1).content = `error: ${e.message}`;
         }
     } finally {
         abortCtrl = null;
         if (sendBtn) { sendBtn.textContent = '➤'; sendBtn.classList.remove('generating'); }
+        if (chat.messages.at(-1).content === '...') chat.messages.at(-1).content = '*Generation cancelled*';
+        sync_chats();
+        render_messages();
     }
-    sync_chats();
-    render_messages();
 }
 
 function handle_files(event) {
