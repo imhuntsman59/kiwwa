@@ -2,8 +2,11 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
+    <meta name="theme-color" content="#e2eff2" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#101315" media="(prefers-color-scheme: dark)">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>kiwwa</title>
+    <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="libs/katex/katex.min.css">
     <link rel="icon" type="image/png" href="assets/kiwi_dev_early.png" />
@@ -47,8 +50,10 @@
 
 <dialog id="serversDialog" class="modalDialog">
     <div class="modalHeader">
-        <h3>servers</h3>
-        <button square onclick="back_to_settings()">←</button>
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <button square onclick="back_to_settings()">←</button>
+            <h3>servers</h3>
+        </div>
     </div>
     <div class="modalBody">
         <div class="serversList" id="serversList">
@@ -100,10 +105,9 @@
 <dialog id="backupDialog" class="modalDialog">
     <div class="modalHeader">
         <div style="display: flex; align-items: center; gap: 8px;">
-            <button square onclick="open_subdialog('menuDialog')" title="back">←</button>
+            <button square onclick="back_to_settings()">←</button>
             <h3>backup</h3>
         </div>
-        <button square onclick="back_to_settings()">∧</button>
     </div>
 
     <div class="modalBody">

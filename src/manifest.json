@@ -1,0 +1,16 @@
+{
+  "name": "kiwwa",
+  "short_name": "kiwwa",
+  "description": "Simple local-first web client for OpenAI-compatible AI APIs.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101315",
+  "theme_color": "#101315",
+  "icons": [
+    {
+      "src": "assets/kiwi_dev_early.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}

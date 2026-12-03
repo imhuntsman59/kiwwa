@@ -532,6 +532,6 @@ document.addEventListener('DOMContentLoaded', () => {
     load_models();
     render_messages();
 });
-
+navigator.serviceWorker?.register('./sw.js');
 
 
