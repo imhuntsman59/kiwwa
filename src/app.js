@@ -217,11 +217,18 @@ function delete_chat(event, id) {
 function render_chat_list() {
     const list = document.getElementById('chatList');
     if (!list) return;
-    if (chats.length === 0) {
-        list.innerHTML = '<p style="color: var(textMuted); font-size: 14px; margin: 0;">no chats yet</p>';
+    const query = document.getElementById('chatSearch')?.value.trim().toLowerCase() || '';
+    const filtered = query
+        ? chats.filter(chat =>
+            chat.title.toLowerCase().includes(query) ||
+            chat.messages.some(m => typeof m.content === 'string' && m.content.toLowerCase().includes(query))
+          )
+        : chats;
+    if (filtered.length === 0) {
+        list.innerHTML = '<p style="color: var(textMuted); font-size: 14px; margin: 0;">no chats found</p>';
         return;
     }
-    list.innerHTML = chats.map(chat => `
+    list.innerHTML = filtered.map(chat => `
         <div class="chatItem ${chat.id === activeChatId ? 'active' : ''}" onclick="select_chat('${chat.id}')">
             <span class="chatTitle">${chat.title}</span>
             <div class="chatActions">
@@ -230,6 +237,31 @@ function render_chat_list() {
             </div>
         </div>
     `).join('');
+}
+function copy_message(index, btn) {
+    const chat = chats.find(c => c.id === activeChatId);
+    const text = chat?.messages[index]?.content;
+    if (!text) return;
+    navigator.clipboard.writeText(text);
+    if (btn) {
+        const prev = btn.textContent;
+        btn.textContent = '✓';
+        setTimeout(() => btn.textContent = prev, 1500);
+    }
+}
+async function regenerate_last() {
+    if (abortCtrl) return;
+    const chat = chats.find(c => c.id === activeChatId);
+    if (!chat || chat.messages.length < 2) return;
+    if (chat.messages.at(-1).role === 'assistant') {
+        chat.messages.pop();
+    }
+    const lastUser = chat.messages.pop();
+    if (!lastUser || lastUser.role !== 'user') return;
+    const input = document.getElementById('chatInput');
+    input.value = lastUser.content;
+    sync_chats();
+    await send_message();
 }
 function render_messages() {
     const box = document.getElementById('messages');
@@ -246,10 +278,17 @@ function render_messages() {
     }
     box.innerHTML = '';
     if (!chat) return;
-    box.innerHTML = chat.messages.map(m => {
+    box.innerHTML = chat.messages.map((m, index) => {
         if (m.role === 'user') return `<div class="message user">${m.content}</div>`;
         const safeMath = m.content.replace(/\\([\[\]\(\)])/g, '\\\\$1');
-        return `<div class="message assistant">${DOMPurify.sanitize(marked.parse(safeMath))}</div>`;
+        const isLast = index === chat.messages.length - 1;
+        const actions = !abortCtrl ? `
+            <div class="msgActions">
+                <button type="button" onclick="copy_message(${index}, this)" title="copy">❐</button>
+                ${isLast ? `<button type="button" onclick="regenerate_last()" title="regenerate">↻ retry</button>` : ''}
+            </div>
+        ` : '';
+        return `<div class="message assistant">${DOMPurify.sanitize(marked.parse(safeMath))}${actions}</div>`;
     }).join('');
     if (window.renderMathInElement) {
         renderMathInElement(box, {
@@ -387,7 +426,18 @@ function render_attachments() {
         </div>
     `).join('');
 }
-
+function scroll_to_bottom() {
+    const box = document.getElementById('messages');
+    if (box) box.scrollTo({ top: box.scrollHeight, behavior: 'smooth' });
+}
+function update_scroll_btn() {
+    const box = document.getElementById('messages');
+    const btn = document.getElementById('scrollBottomBtn');
+    if (!box || !btn) return;
+    const isScrolledUp = box.scrollHeight - box.scrollTop - box.clientHeight > 150;
+    btn.classList.toggle('visible', isScrolledUp);
+}
+document.getElementById('messages')?.addEventListener('scroll', update_scroll_btn);
 function remove_attachment(index) {
     attachedFiles.splice(index, 1);
     render_attachments();
@@ -486,6 +536,7 @@ document.addEventListener('click', (e) => {
         e.target.close();
     }
 });
+document.getElementById('chatSearch')?.addEventListener('input', render_chat_list);
 document.addEventListener('DOMContentLoaded', () => {
     const serverSelect = document.getElementById('serverSelect');
     const modelSelect = document.getElementById('modelSelect');

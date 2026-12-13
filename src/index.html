@@ -16,7 +16,9 @@
         <aside class="leftPanel" id="sidebar">
             <button onclick="new_chat()" title="start new chat">+ <span>new chat</span></button>
             <button square class="collapseButton" onclick="toggle_sidebar()" title="toggle sidebar">◧</button>
-            <div class="chatList" id="chatList">
+            <div class="chatsContainer" style="display: flex; flex-direction: column; gap: 6px; overflow: hidden;">
+                <input type="search" id="chatSearch" class="chatSearch" placeholder="search chats..." oninput="render_chat_list()">
+                <div id="chatList" class="chatList" style="flex: 1; overflow-y: auto;"></div>
             </div>
             <button onclick="toggle_menu()" title="settings">⚙ <span>settings</span></button>
             <button square onclick="toggle_info()" title="about kiwwa">🛈</button>
@@ -36,6 +38,7 @@
             </header>
             <div class="chatWindow">
                 <div class="messagesList" id="messages"></div>
+                <button square type="button" id="scrollBottomBtn" class="scrollBottomBtn" onclick="scroll_to_bottom()" title="scroll to bottom">↓</button>
                 <div class="attachmentsBar" id="attachmentsBar"></div>
                 <div class="inputArea">
                     <input type="file" id="fileInput" hidden multiple onchange="handle_files(event)">

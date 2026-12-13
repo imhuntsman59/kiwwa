@@ -60,6 +60,18 @@ body {
     flex-shrink: 0;
     box-shadow: var(--UIshadow);
 }
+.chatsContainer {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow: hidden;
+    min-height: 0;
+}
+
+.leftPanel.collapsed .chatsContainer {
+    display: none;
+}
 .chatList {
     grid-column: 1 / -1; 
     overflow-y: auto; 
@@ -742,6 +754,35 @@ body {
     color: var(--UIhover);
 }
 
+/* SCROLL TO BOTTOM */
+.scrollBottomBtn {
+    position: absolute;
+    bottom: 76px;
+    right: 20px;
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    border: 1px solid var(--UIborder);
+    background-color: var(--UIbackground);
+    color: var(--textUI);
+    box-shadow: var(--UIshadow);
+    cursor: pointer;
+    z-index: 10;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(6px);
+    transition: opacity 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+}
+.scrollBottomBtn.visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+.scrollBottomBtn:hover {
+    background-color: var(--UIhover);
+}
+
 /* SCROLLBARS */
 * {
     scrollbar-width: thin;
@@ -779,6 +820,57 @@ body {
     font-weight: 600;
     color: var(--textUI);
     margin-bottom: 6px;
+}
+
+/* MESSAGE ACTIONS */
+/* MESSAGE ACTIONS */
+.msgActions {
+    display: flex;
+    gap: 4px;
+    margin-top: 6px;
+    opacity: 0.55;
+    transition: opacity 0.15s ease;
+}
+.message:hover .msgActions {
+    opacity: 1;
+}
+.msgActions button {
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: none;
+    background: transparent;
+    color: var(--textMuted);
+    font-size: 12px;
+    cursor: pointer;
+}
+.msgActions button:hover {
+    background-color: var(--UIhover);
+    border-color: var(--UIborder);
+    color: var(--textUI);
+}
+
+/* CHAT SEARCH */
+.chatSearch {
+    flex: none;         
+    height: 32px;       
+    width: 100%;
+    padding: 0 10px;
+    margin-bottom: 6px;
+    border-radius: 4px;
+    border: 1px solid var(--UIborder);
+    background-color: var(--UIbackground);
+    color: var(--textUI);
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    box-sizing: border-box;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+}
+.chatSearch:focus {
+    border-color: var(--UIactive);
+}
+.leftPanel.collapsed .chatSearch {
+    display: none;
 }
 
 /* @MEDIA  */
