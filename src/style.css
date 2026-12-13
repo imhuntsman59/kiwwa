@@ -487,7 +487,7 @@ body {
     border-radius: 4px;
     font-family: inherit;
     font-weight: 500;
-    font-size: 13px;
+    font-size: 14px;
     cursor: pointer;
 }
 .backupRow .primaryBtn:hover,
@@ -658,14 +658,15 @@ body {
     padding: 3px 8px;
     font-size: 14px;
     border-radius: 4px;
-    border: 1px solid var(--UIborder);
-    background-color: var(--UIhover);
-    color: var(--textUI);
+    border: none;
+    background-color: transparent;
+    color: var(--textMuted);
     cursor: pointer;
     transition: opacity 0.15s ease, background-color 0.15s ease;
 }
 .copyCodeBtn:hover {
     background-color: var(--UIactive);
+    color: var(--textUI);
 }
 
 /* ABOUT */
@@ -822,31 +823,101 @@ body {
     margin-bottom: 6px;
 }
 
-/* MESSAGE ACTIONS */
-/* MESSAGE ACTIONS */
+/* MESSAGE GROUPS & ACTIONS */
+.msgGroup {
+    display: flex;
+    flex-direction: column;
+    max-width: 80%;
+    gap: 4px;
+}
+.msgGroup.user {
+    align-self: flex-end;
+    align-items: flex-end;
+}
+.msgGroup.assistant {
+    align-self: flex-start;
+    align-items: flex-start;
+}
+.msgGroup .message {
+    max-width: 100%;
+    width: fit-content;
+}
 .msgActions {
     display: flex;
     gap: 4px;
-    margin-top: 6px;
-    opacity: 0.55;
+    opacity: 0.5;
     transition: opacity 0.15s ease;
 }
-.message:hover .msgActions {
+.msgGroup:hover .msgActions,
+.msgGroup:hover .editMsgBtn {
     opacity: 1;
 }
-.msgActions button {
+.msgActions button,
+.editMsgBtn {
     padding: 2px 6px;
+    height: 28px;
+    width: 28px;
     border-radius: 4px;
-    border: none;
+    border: 1px solid transparent;
     background: transparent;
     color: var(--textMuted);
     font-size: 12px;
     cursor: pointer;
+    transition: opacity 0.15s ease, background-color 0.15s ease;
 }
-.msgActions button:hover {
+.editMsgBtn {
+    opacity: 0;
+}
+.msgActions button:hover,
+.editMsgBtn:hover {
     background-color: var(--UIhover);
     border-color: var(--UIborder);
     color: var(--textUI);
+}
+
+/* EDIT FORM */
+.editBox {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: min(420px, 75vw);
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background-color: var(--UIbackground);
+    box-shadow: var(--UIshadow);
+    box-sizing: border-box;
+}
+
+.editBox textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 4px;
+    border: 1px solid var(--UIborder);
+    background-color: var(--UIactive);
+    color: var(--textUI);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    font-size: 14px;
+    line-height: 1.4;
+    /* resize: none;  */
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.15s ease;
+}
+.editBox textarea:focus {
+    border-color: var(--UIborder);
+}
+.editBoxActions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+}
+.editBoxActions button {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    font-size: 12px;
+    color: var(--textMuted);
 }
 
 /* CHAT SEARCH */
@@ -864,6 +935,7 @@ body {
     font-size: 13px;
     outline: none;
     box-sizing: border-box;
+    font-size: 14px;
     font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
 }
 .chatSearch:focus {

@@ -276,19 +276,31 @@ function render_messages() {
         `;
         return;
     }
+    
     box.innerHTML = '';
     if (!chat) return;
-    box.innerHTML = chat.messages.map((m, index) => {
-        if (m.role === 'user') return `<div class="message user">${m.content}</div>`;
+        box.innerHTML = chat.messages.map((m, index) => {
+        if (m.role === 'user') {
+            const editBtn = !abortCtrl 
+                ? `<button type="button" class="editMsgBtn" onclick="start_edit_message(${index})" title="edit">✎</button>` : '';
+            return `
+                <div class="msgGroup user" id="msg-${index}">
+                    <div class="message user">${m.content}</div>
+                    ${editBtn}
+                </div>`;
+        }
         const safeMath = m.content.replace(/\\([\[\]\(\)])/g, '\\\\$1');
         const isLast = index === chat.messages.length - 1;
         const actions = !abortCtrl ? `
-            <div class="msgActions">
+           <div class="msgActions">
                 <button type="button" onclick="copy_message(${index}, this)" title="copy">❐</button>
-                ${isLast ? `<button type="button" onclick="regenerate_last()" title="regenerate">↻ retry</button>` : ''}
-            </div>
-        ` : '';
-        return `<div class="message assistant">${DOMPurify.sanitize(marked.parse(safeMath))}${actions}</div>`;
+                ${isLast ? `<button type="button" onclick="regenerate_last()" title="regenerate">↻</button>` : ''}
+            </div>` : '';
+        return `
+            <div class="msgGroup assistant">
+                <div class="message assistant">${DOMPurify.sanitize(marked.parse(safeMath))}</div>
+                ${actions}
+            </div>`;
     }).join('');
     if (window.renderMathInElement) {
         renderMathInElement(box, {
@@ -395,6 +407,8 @@ async function send_message() {
         render_messages();
     }
 }
+
+
 
 function handle_files(event) {
     const files = Array.from(event.target.files);
@@ -507,6 +521,43 @@ async function reset_all() {
     if (!await ask_confirm('Delete all chats, servers, and settings? This cannot be undone.')) return;
     localStorage.clear();
     location.reload();
+}
+
+function start_edit_message(index) {
+    if (abortCtrl) return;
+    const chat = chats.find(c => c.id === activeChatId);
+    const msg = chat?.messages[index];
+    const el = document.getElementById(`msg-${index}`);
+    if (!msg || !el) return;
+    el.innerHTML = `
+        <div class="editBox">
+            <textarea id="editInput-${index}" rows="2">${msg.content}</textarea>
+            <div class="editBoxActions">
+                <button square type="button" class="secondaryBtn" onclick="render_messages()" title="cancel">✕</button>
+                <button square type="button" class="primaryBtn" onclick="save_edit_message(${index})" title="save & send">✓</button>
+            </div>
+        </div>
+    `;
+    const ta = document.getElementById(`editInput-${index}`);
+    if (ta) {
+        ta.focus();
+        ta.setSelectionRange(ta.value.length, ta.value.length);
+        ta.onkeydown = (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); save_edit_message(index); }
+            if (e.key === 'Escape') render_messages();
+        };
+    }
+}
+async function save_edit_message(index) {
+    const chat = chats.find(c => c.id === activeChatId);
+    const newText = document.getElementById(`editInput-${index}`)?.value.trim();
+    if (!chat || !newText) return;
+    chat.messages = chat.messages.slice(0, index);
+    if (index === 0) chat.title = newText.slice(0, 28);
+    const input = document.getElementById('chatInput');
+    input.value = newText;
+    sync_chats();
+    await send_message();
 }
 
 // INIT
